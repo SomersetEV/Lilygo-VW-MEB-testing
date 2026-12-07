@@ -1,97 +1,110 @@
-# VW MEB slave board bench test
+# VW MEB BMS board reader
 
-Checks that the [STM32-canbridge](../STM32-canbridge) code works with a real MEB slave board. A LilyGo T-CAN485 acts as a USB-CAN adapter. The tests run on the PC, using the canbridge's own `meb_bms.c`, `soc.c` and `simpbms_tx.c`.
+Plug a VW MEB slave board (the BMS board that connects to the battery modules) into your computer and see its cell voltages and temperatures. It also tells you which type of board you have.
 
-## Quick start
+You can test a board on its own or with modules connected. The reader never switches cell balancing on.
 
-Wire up as in `MEB BMS test guide.pdf`, plug in the LilyGo and double-click **Read BMS.bat**. It shows live cell voltages and temperatures and says whether they look right. It reads every board type below, one board or several together. Everything below is the detailed version.
+```
+BOARD 1C0: modules 1-4, 12-cell type, 0Z1140F BE1d
+DATA OK: 1 board, 4 modules, 48 cells, 4 temperatures
 
-## Before the bench: flash the LilyGo
-
-Plug it in over USB, then in PowerShell:
-
-```powershell
-C:\esp\v6.0.1\esp-idf\export.ps1
-cd "C:\Users\benay\Documents\GitHub\Lilygo VW MEB testing\firmware"
-idf.py flash
-cd ..\host
-python meb_test.py link
+Module    Voltage   Lowest    Highest   Temp
+1          42.43 V   3.533 V   3.539 V   12.0 C
+2          42.46 V   3.519 V   3.543 V   11.5 C
+3          42.45 V   3.536 V   3.539 V   11.5 C
+4          42.47 V   3.536 V   3.542 V   12.0 C
 ```
 
-`link` should pass with nothing connected to CAN. If there are several COM ports, add `-p COM5` to `idf.py` and `--port COM5` to the tests.
+It shows every cell's voltage below that.
 
-## Wiring
+## What you need
 
-**Confirm the slave board's pinout before powering it.** The only one found is an unconfirmed [comment on EVcreate](https://www.evcreate.com/using-volkswagen-meb-battery-modules/) for the black 12-way connector:
+- A VW MEB slave board, and modules if you want voltages
+- A LilyGo T-CAN485 and a USB cable that carries data
+- A 12 V supply, ideally with a current limit
+- A multimeter
+- A Windows PC with [Python 3](https://www.python.org/downloads/). Tick **Add python.exe to PATH** when installing
 
-| Pin | Believed to be | Connect to |
+## 1. Set up the LilyGo (once)
+
+1. On this page, click **Code**, then **Download ZIP**, and unzip it.
+2. Plug in the LilyGo. Unplug any other ESP32 boards, so the wrong one isn't flashed.
+3. Double-click **Flash LilyGo.bat**.
+
+This replaces whatever is on the LilyGo. It needs an internet connection the first time.
+
+## 2. Wire up the board, with no modules yet
+
+**Check the pins against your own board or harness before switching on.** These come from a single [comment on EVcreate](https://www.evcreate.com/using-volkswagen-meb-battery-modules/), for the black 12-way connector:
+
+| Board pin | Believed to be | Connect to |
 |---|---|---|
 | 1 | Ground | 12 V supply negative **and** LilyGo GND |
-| 7 | CAN-H | LilyGo CAN H |
-| 9 | CAN-L | LilyGo CAN L |
-| 11 | 12 V permanent | Current-limited 12 V supply (start at 0.5 A) |
-| 5 | Unknown signal | Leave open |
+| 7 | CAN H | LilyGo CAN H |
+| 9 | CAN L | LilyGo CAN L |
+| 11 | 12 V | 12 V supply positive, limited to 0.5 A |
+| 5 | Unknown | Leave unconnected |
 
-1. **Modules are always live**, and four in series is about 175 V. Leave the modules' power terminals unconnected from each other for this test.
-2. **Measure each module with a multimeter** and write the four voltages down.
-3. **Use 12-cell cables on 12-cell modules.** An 8-cell cable without its keying shroud can blow a 12-cell module's sense fuses.
-4. **With everything off, measure CAN-H to CAN-L.** You want about 60 ohm. At 120, switch the LilyGo's terminator on. If it's open, you need two 120 ohm resistors.
-5. Plug in the module sense cables, then CAN, then 12 V.
+With everything off, measure between CAN H and CAN L. It should be about 60 ohms. If it's about 120, add a 120 ohm resistor across the two wires. If it's much higher, add two.
 
-## Run the tests
+## 3. See which type of board it is
 
-From the `host` folder:
+1. Double-click **Read BMS.bat**.
+2. Switch on the 12 V.
+3. Note whether the **BOARD** line says **8-cell** or **12-cell**.
 
-| Step | Command | What you do |
-|---|---|---|
-| 1 | `python meb_test.py auto` | Nothing. About a minute |
-| 2 | `python meb_test.py decode --meter 44.1 44.2 44.1 44.0` | Type in your four readings |
-| 3 | `python meb_test.py startup` | Turn the slave's 12 V off and on when told |
-| 4 | `python meb_test.py dropout` | Unplug and reconnect CAN when told |
-| 5 | `python meb_test.py balance --yes` | Optional. Bleeds the highest cell for 20 s |
+With no modules, it's normal to see **PROBLEM** and "no cell voltages". If you only wanted to identify the board, you're done.
 
-`python meb_test.py monitor` shows live cells. Every run saves a log in `logs/` that SavvyCAN can open.
+## 4. Connect modules and read them
 
-Only step 5 ever switches balancing on. If the script or USB fails mid-bleed, the LilyGo sends the off command itself after 2 s, as long as it still has power. If in doubt, turn off the slave's 12 V.
+> **Danger: modules are always live.** Four 12-cell modules joined in series make about 175 V. Leave their main terminals unconnected from each other, and keep them clear of the 12 V ground and the computer.
 
-## If something fails
+> **Never plug an 8-cell board into 12-cell modules.** One of its inputs then sees several cells in series. Match the sense cables to the modules too: the wrong cable can blow a module's internal fuses.
 
-| Message | Likely cause |
+1. Measure each module with the multimeter and write it down.
+2. Switch off the 12 V, plug in the sense cables, then switch it back on.
+3. The readings are good if:
+   - the screen says **DATA OK**, with the right number of modules and cells
+   - each module's voltage is within 0.2 V of your multimeter
+   - the temperatures look right for the room
+
+There's a printable version with a wiring diagram in [MEB BMS test guide.pdf](MEB%20BMS%20test%20guide.pdf).
+
+## Boards seen so far
+
+| Type | Code on screen | Part number ends | Addresses seen |
+|---|---|---|---|
+| 12-cell, four modules | BE1d | 140D, 140E, 140F | 1B0, 1C0, 1D0 |
+| 8-cell, four modules | BE1e | 140F | 1C0, 1D0 |
+| 8-cell, four modules | BE5e | 140K | 1B0, 1C0, 1D0 |
+| 12-cell, one module | BE1b | 140BC, 140BD, 140BE | 1B0 |
+
+- **140F comes in both 8-cell and 12-cell versions**, so don't go by the part number alone.
+- **Module numbers come from the address:** 1C0 is 1-4, 1D0 is 5-8 and 1B0 is 9-12. The 1B0 numbering is a guess.
+- **Several boards can be read together** if their addresses are different.
+- **Only the 12-cell board at 1C0 has been tested with the right modules connected.** The others have only been tested on their own, so check their voltages with a multimeter.
+
+## If something goes wrong
+
+| The screen says | What to do |
 |---|---|
-| Frames not being acknowledged | No power or ground at the slave, CAN-H/L swapped, or no termination |
-| Something IS acknowledging | Wiring is good but the board isn't talking: look at pin 5 or another wake input |
-| Bus errors but no frames | CAN-H/L swapped, wrong termination, or not 500k |
-| Only 0x0BA woke the board | The canbridge needs to send 0x0BA |
-| IDs the canbridge ignores | Different slave board from the one the code expects |
-| Expected 4 CMUs | A module isn't plugged in, or the board has a different layout. `--cmus N` changes the number expected |
-| CANBRIDGE BUG: false temperature | The canbridge should skip temperature frames where byte 5 is 0xDF |
-| Use this board only on 8-cell modules | On 12-cell modules, one of its inputs sees several cells in series. Switch off and unplug it |
-| Can't use this board yet | The reader can read it, but the canbridge can't: wrong address or 8-cell |
-| Two boards are using the same address | They can't share one CAN bus. Read them one at a time |
-| Nothing answered on the COM port | Firmware not flashed, or SavvyCAN has the port open |
+| Python was not found | Install Python, ticking **Add python.exe to PATH** |
+| Waiting for the LilyGo | Try another USB cable, and close any other program using the LilyGo. If it says nothing answered, flash it again |
+| Several USB serial ports | Unplug the others |
+| Nothing is answering on the CAN wires | Check the 12 V and ground, whether CAN H and CAN L are swapped, and the 60 ohms |
+| Something is answering, but there are no readings | The CAN wiring is fine, but the board isn't waking up |
+| No cell voltages | Normal with no modules. Otherwise, check the sense cables |
+| Nothing from module... | Switch off the 12 V, then check that module's sense cable |
+| No reading from cell..., or not a sensible voltage | A loose sense cable or a blown fuse in the module |
+| Two boards are using the same address | Read them one at a time |
 
-## What to expect
+## Reporting a board
 
-One board should appear as four CMUs of 12 cells, either CMUs 1-4 (0x1C0-0x1CE) or 5-8 (0x1D0-0x1DE). The canbridge needs all eight, so the tests copy this board's data to stand in for the missing one.
+Every session is saved in the `logs` folder. If your board isn't in the table or doesn't read properly, [open an issue](../../issues) with the log, a photo of the board's label and what it came from.
 
-**Don't expect the real canbridge to work with one board:** it sends Zombie nothing until it hears all 8 CMUs.
+## More
 
-## The boards
-
-| Address | Shown as modules | Canbridge reads it? |
-|---|---|---|
-| 0x1C0 | 1-4 | Yes |
-| 0x1D0 | 5-8 | Yes |
-| 0x1B0 | 9-12, or just 9 on a single-module board | No |
-
-Boards come as 12-cell x 4 modules, 8-cell x 4 and 12-cell x 1. The part number alone doesn't give the type, so check the code the reader shows after it: BE1d is 12-cell x 4, BE1e and BE5e are 8-cell x 4, and BE1b is a single module. These come from the boards tested on 7 December 2026. The module numbers for 0x1B0 are an assumption.
-
-Only `read_bms.py` handles every type. The `meb_test.py` tests still check for what the canbridge can use.
-
-## Using SavvyCAN instead
-
-Connect to the LilyGo as a GVRET serial device and load `host/meb.dbc`. Only one program can use the COM port at a time.
-
-## Without hardware
-
-`python meb_test.py auto --sim` runs against a simulated board; `sim.py` lists faults to try. `python -m unittest test_offline` checks the tests themselves.
+- **Mac or Linux (untested):** run `pip install pyserial`, then `python host/read_bms.py`.
+- **Building the firmware yourself:** use ESP-IDF 6.0.1 in the `firmware` folder.
+- **Developer tests:** these are on the [testing branch](../../tree/testing).
+- **Credit:** the message format comes from Tom de Bree's [VW-bms](https://github.com/Tom-evnut/VW-bms).

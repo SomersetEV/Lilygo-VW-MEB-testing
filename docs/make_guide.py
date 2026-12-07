@@ -101,7 +101,6 @@ SAMPLE = """\
 
   BOARD 1C0: modules 1-4, 12-cell type, 0Z1140F BE1d
   DATA OK: 1 board, 4 modules, 48 cells, 4 temperatures
-    The canbridge code reads the same values
 
   Module    Voltage   Lowest    Highest   Temp
   1          44.18 V   3.680 V   3.684 V   19.5 C
@@ -127,7 +126,7 @@ def sample():
 story = [
     Paragraph("Reading the VW MEB BMS board", TITLE),
     Paragraph("Connect the BMS board to the computer through the LilyGo, then check that its readings are right. "
-              "The LilyGo is already flashed.", P),
+              "Flash the LilyGo first: the README says how.", P),
 
     Paragraph("1. Wire it up, with everything off", H1),
     diagram(),
@@ -138,18 +137,20 @@ story = [
             "about 175 V. Keep them clear of the 12 V ground and the computer."),
     Spacer(1, 7),
     *steps(
-        "<b>Measure each module</b> with the multimeter, across its main terminals. Write it in the table on page 2.",
-        "<b>Plug the modules into the BMS board.</b> Use 12-cell cables on 12-cell modules. The wrong cable can blow "
-        "a module's internal fuses.",
         "<b>Connect CAN H, CAN L and ground</b> between the BMS board and the LilyGo.",
         "<b>Measure between CAN H and CAN L.</b> It should be about 60 ohms. If it's about 120, add a 120 ohm resistor "
         "across the two wires. If it's much higher, add two.",
-        "<b>Connect the 12 V supply</b>, still switched off."),
+        "<b>Connect the 12 V supply</b>, still switched off.",
+        "<b>Find out which type of board you have.</b> Do section 2 with no modules plugged in. The screen says whether "
+        "it's an 8-cell or 12-cell board. Then switch the 12 V off.",
+        "<b>Measure each module</b> with the multimeter, across its main terminals. Write it in the table on page 2.",
+        "<b>Plug the modules into the BMS board</b>, then do section 2 again. Never plug an 8-cell board into 12-cell "
+        "modules, and use 12-cell cables on 12-cell modules. The wrong cable can blow a module's internal fuses."),
 
     Paragraph("2. Read the data", H1),
     *steps(
         "Plug the LilyGo into the computer.",
-        "In the <b>Lilygo VW MEB testing</b> folder, double-click <b>Read BMS.bat</b>.",
+        "In this project's folder, double-click <b>Read BMS.bat</b>.",
         "Switch the 12 V on. Readings should appear within a few seconds. If the supply hits its current limit, "
         "switch off and recheck the wiring."),
 
@@ -175,15 +176,15 @@ story = [
         ["The screen says", "What to do"],
         ["Waiting for the LilyGo", "Check the USB cable (some only charge) and close SavvyCAN if it's open."],
         ["Nothing is answering on the CAN wires", "Check the 12 V and ground, whether CAN H and CAN L are swapped, and the 60 ohms."],
-        ["The board is answering... but it sends no readings", "The wiring is fine but the board isn't waking up. Ask Claude to run the wake test."],
+        ["Something is answering... but there are no readings", "The CAN wiring is fine, but the board isn't waking up."],
         ["Nothing from module...", "A module may not be plugged in fully. Switch the 12 V off before reseating it."],
         ["No reading, or not a sensible voltage", "A loose sense plug or a blown fuse in the module."],
         ["Use this board only on 8-cell modules", "If it's plugged into 12-cell modules, switch off and unplug it."],
-        ["The canbridge can't use this board yet", "The board works, but the canbridge code needs changing for it."],
+        ["No cell voltages", "Normal with no modules plugged in. Otherwise, check the sense cables."],
+        ["Two boards are using the same address", "They can't share one CAN bus. Read them one at a time."],
     ], [.36, .64]),
     Spacer(1, 5),
-    Paragraph("Every session is saved in the <b>logs</b> folder. If something looks wrong, tell Claude what the screen said "
-              "and it can read the log.", P),
+    Paragraph("Every session is saved in the <b>logs</b> folder.", P),
 ]
 
 

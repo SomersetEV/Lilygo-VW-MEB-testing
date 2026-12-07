@@ -1,6 +1,6 @@
 // USB-CAN adapter for bench testing VW MEB slave boards.
 //
-// Speaks GVRET on UART0 at 1 Mbaud, so SavvyCAN and host/gvret.py can both use
+// Speaks GVRET on UART0 at 1 Mbaud, so SavvyCAN and host/bus.py can both use
 // it. One extra command, 0x40, returns bus state and error counters.
 //
 // Balance safety stop: if a balance command is active and the host goes quiet

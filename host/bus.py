@@ -1,59 +1,17 @@
-"""Connection to the CAN bus: the real LilyGo adapter over USB. (sim.py has the fake one.)"""
+"""Connection to the CAN bus: the LilyGo adapter over USB."""
 import struct
 import time
 from pathlib import Path
 
-import meb
 from meb import Frame
-
-STATES = {0: "active", 1: "warning", 2: "error-passive", 3: "bus-off", 0xFF: "not running"}
 
 
 class BusError(Exception):
     pass
 
 
-class Bus:
-    """Shared by the real and simulated adapters: logging and the balance guard."""
+class LilyGo:
     log = None
-    allow_balance = False        # only the balance test sets this
-
-    def open_log(self, path):
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self.log = open(path, "w", newline="\n")
-        self.log.write("Time Stamp,ID,Extended,Dir,Bus,LEN,D1,D2,D3,D4,D5,D6,D7,D8\n")
-
-    def _log(self, f, direction):
-        if self.log:
-            d = [f"{x:02X}" for x in f.data] + ["00"] * (8 - len(f.data))
-            self.log.write(f"{int(f.t * 1e6)},{f.id:08X},{str(bool(f.ext)).lower()},{direction},0,"
-                           f"{len(f.data)},{','.join(d)},\n")
-
-    def send(self, fid, data, ext):
-        if meb.switches_on(fid, ext, data) and not self.allow_balance:
-            raise BusError(f"refused: {fid:X} would switch balancing on")
-        self._log(Frame(self.clock(), fid, ext, bytes(data)), "Tx")
-        self._send(fid, bytes(data), ext)
-
-    def all_off(self, cmus=range(8), repeat=3):
-        for _ in range(repeat):
-            for c in cmus:
-                for fid, d in meb.balance_frames(c):
-                    self.send(fid, d, True)
-                self.poll(0.02)
-
-    def reset(self):
-        """Restart the CAN controller: clears counters' backlog and stuck frames."""
-        self.set_bus(listen_only=True)
-        self.set_bus(listen_only=False)
-
-    def close(self):
-        if self.log:
-            self.log.close()
-            self.log = None
-
-
-class LilyGo(Bus):
     FIXED = {1: 4, 6: 10, 7: 6, 9: 2, 12: 1, 13: 15}
     USB_IDS = {0x1A86, 0x10C4, 0x0403}           # CH340/CH9102, CP210x, FTDI
 
@@ -171,17 +129,27 @@ class LilyGo(Bus):
                 i += 1
         del self.buf[:i]
 
-    # --- the interface the tests use ---
+    # --- what the reader uses ---
+    def open_log(self, path):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        self.log = open(path, "w", newline="\n")
+        self.log.write("Time Stamp,ID,Extended,Dir,Bus,LEN,D1,D2,D3,D4,D5,D6,D7,D8\n")
+
+    def _log(self, f, direction):
+        if self.log:
+            d = [f"{x:02X}" for x in f.data] + ["00"] * (8 - len(f.data))
+            self.log.write(f"{int(f.t * 1e6)},{f.id:08X},{str(bool(f.ext)).lower()},{direction},0,"
+                           f"{len(f.data)},{','.join(d)},\n")
+
     def clock(self):
         return time.monotonic() + (self.offset or 0)
 
     def poll(self, seconds):
-        """Frames received over the next `seconds`. Also keeps the LilyGo's balance
-        safety stop from firing, so that only happens if this script really stops."""
+        """Frames received over the next `seconds`."""
         end = time.monotonic() + seconds
         while True:
             now = time.monotonic()
-            if now - self.last_keepalive > 0.4:
+            if now - self.last_keepalive > 0.4:         # tells the LilyGo we're still here
                 self.s.write(b"\xF1\x09")
                 self.last_keepalive = now
             self._read()
@@ -190,7 +158,8 @@ class LilyGo(Bus):
         out, self.frames = self.frames, []
         return out
 
-    def _send(self, fid, data, ext):
+    def send(self, fid, data, ext):
+        self._log(Frame(self.clock(), fid, ext, data), "Tx")
         self.s.write(b"\xF1\x00" + struct.pack("<I", fid | (0x80000000 if ext else 0)) +
                      bytes([0, len(data)]) + data + b"\x00")
 
@@ -203,10 +172,10 @@ class LilyGo(Bus):
         r = self._ask(0x40)
         k = ("state", "listen_only", "tx_pending", "bitrate", "tec", "rec", "bus_errors", "rx_frames",
              "rx_drops", "tx_ok", "tx_fail", "tx_rejected", "safety_stops", "build")
-        st = dict(zip(k, struct.unpack("<BBBIHHIIIIIIIH", r)))
-        st["state_name"] = STATES.get(st["state"], f"?{st['state']}")
-        return st
+        return dict(zip(k, struct.unpack("<BBBIHHIIIIIIIH", r)))
 
     def close(self):
-        super().close()
+        if self.log:
+            self.log.close()
+            self.log = None
         self.s.close()

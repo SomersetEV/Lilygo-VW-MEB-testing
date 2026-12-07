@@ -2,36 +2,58 @@
 
 Started by "Read BMS.bat". Waits for the LilyGo, waits for the board, then shows
 its readings until the window is closed. It only listens; if the board is silent
-it also sends the canbridge's "balancing off" message, which may wake it.
+it also sends a "balancing off" message, which may wake it.
 
-    python read_bms.py [--port COM3] [--once] [--sim [fault]]
+    python read_bms.py [--port COM3]
 """
 import argparse
 import os
 import sys
 import time
 from collections import namedtuple
+from pathlib import Path
 
 import meb
 from bus import BusError, LilyGo
-from meb_test import LOGS, Observer, c_vs_python
 
-WINDOW = 3.0              # judge the last 3 s of data: the canbridge's own timeout
+LOGS = Path(__file__).resolve().parents[1] / "logs"
+WINDOW = 3.0              # judge the last 3 s of data
 LOW_MV, HIGH_MV = 2500, 4250
 CLASH_RATE = 13           # a board sends each voltage ID 10 times a second
-
-
 NOT_FITTED = 0xFFD        # what a board sends for a cell it has no input for
 
-# block: the canbridge's CMU number // 4. modules: CMUs with cell inputs. missing: CMUs
+# block: CMU number // 4. modules: CMUs with cell inputs. missing: CMUs
 # not heard. cells: which cells (0-11) each module has.
 Board = namedtuple("Board", "block modules missing cells")
 
 
 def number(c):
-    """Module number for a CMU. 0x1C0 is 1-4 and 0x1D0 is 5-8, as in the canbridge. 0x1B0
+    """Module number for a CMU. 0x1C0 is 1-4 and 0x1D0 is 5-8. 0x1B0
     is shown as 9-12: it carries the ninth module of a 9-module pack."""
     return c + 1 if 0 <= c < 8 else c + 13 if c < 0 else c + 5
+
+
+class Observer:
+    """Everything heard in the last few seconds."""
+
+    def __init__(self, frames):
+        self.ids = {}          # (ext, id) -> dict
+        self.cells = {}        # (cmu, cell) -> latest real mV
+        self.temps = {}        # cmu -> latest (degC, real)
+        for f in frames:
+            e = self.ids.setdefault((f.ext, f.id), dict(n=0, first=f.t))
+            e["n"] += 1
+            e["last"], e["frame"] = f.t, f
+            if meb.is_voltage(f):
+                self.cells.update({(meb.cmu_of(f), i): mv for i, mv in meb.cells(f) if mv is not None})
+            elif meb.is_temp(f):
+                self.temps[meb.cmu_of(f)] = meb.temp(f)
+
+    def frames(self):
+        return [e["frame"] for e in self.ids.values()]
+
+    def cell(self, cmu, i):
+        return self.cells.get((cmu, i))
 
 
 def boards(o):
@@ -67,10 +89,6 @@ def span(b):
 
 def eight_cell(b):
     return len(b.cells) == 8
-
-
-def canbridge_reads(b):
-    return b.block in (0, 1) and not eight_cell(b)
 
 
 class Names:
@@ -115,7 +133,8 @@ def board_lines(o, names=None):
 
 def address_clash(o):
     """Two boards on the same IDs: each ID arrives about twice as often."""
-    return any(e["n"] >= 15 and meb.is_voltage(e["frame"]) and o.rate(k) > CLASH_RATE for k, e in o.ids.items())
+    return any(e["n"] >= 15 and meb.is_voltage(e["frame"]) and (e["n"] - 1) > CLASH_RATE * (e["last"] - e["first"])
+               for e in o.ids.values())
 
 
 def judge(o):
@@ -130,19 +149,19 @@ def judge(o):
     for b in found:
         if b.missing:
             bad.append(f"Board {address(b)}: nothing from module " + ", ".join(str(number(c)) for c in b.missing))
-        if not any(o.cell_now(c, i) for c in b.modules for i in b.cells):
+        if not any(o.cell(c, i) for c in b.modules for i in b.cells):
             bad.append(f"{span(b)}: no cell voltages. Normal if no modules are plugged in")
             if eight_cell(b):
                 bad.append("If that 8-cell board is on 12-cell modules, SWITCH OFF and unplug it")
             continue
         for c in b.modules:
-            dead = [i + 1 for i in b.cells if o.cell_now(c, i) is None]
+            dead = [i + 1 for i in b.cells if o.cell(c, i) is None]
             if len(dead) == len(b.cells):
                 bad.append(f"Module {number(c)}: no cell voltages")
             elif dead:
                 bad.append(f"Module {number(c)}: no reading from cell " + ", ".join(map(str, dead)))
             for i in b.cells:
-                mv = o.cell_now(c, i)
+                mv = o.cell(c, i)
                 if mv is None:
                     continue
                 if not LOW_MV <= mv <= HIGH_MV:
@@ -152,20 +171,8 @@ def judge(o):
             t = o.temps.get(c)
             if not t:
                 bad.append(f"Module {number(c)}: no temperature")
-            elif not t[-1][1] or not -20 <= t[-1][0] <= 60:
-                bad.append(f"Module {number(c)}: {t[-1][0]:.1f} C is not a sensible temperature")
-    unread = [b for b in found if not canbridge_reads(b)]
-    for b in unread:
-        why = [f"address {address(b)}"] * (b.block not in (0, 1)) + ["8-cell"] * eight_cell(b)
-        notes.append(f"{span(b)}: the canbridge can't use this board yet ({', '.join(why)})")
-    try:
-        n, diff = c_vs_python(o)
-        if diff:
-            bad.append("The canbridge code reads this differently: " + diff[0])
-        elif good and not unread:
-            notes.append("The canbridge code reads the same values")
-    except (SystemExit, OSError):
-        notes.append("Canbridge code not checked (could not build it)")
+            elif not t[1] or not -20 <= t[0] <= 60:
+                bad.append(f"Module {number(c)}: {t[0]:.1f} C is not a sensible temperature")
     if good and max(good) - min(good) > 50:
         notes.append(f"Cells differ by {max(good) - min(good)} mV: balance the modules before joining them")
     return bad, notes
@@ -188,15 +195,15 @@ def screen(o, bad, notes, rate, clock, names=None):
     L += ["    " + n for n in notes]
     L += ["", "  Module    Voltage   Lowest    Highest   Temp"]
     for c in cmus:
-        v = [x for x in (o.cell_now(c, i) for i in range(12)) if x is not None]
+        v = [x for x in (o.cell(c, i) for i in range(12)) if x is not None]
         t = o.temps.get(c)
         row = f"  {number(c):<8}"
         row += f"{sum(v) / 1000:8.2f} V   {min(v) / 1000:.3f} V   {max(v) / 1000:.3f} V   " if v else f"{'no voltages':34}"
-        L.append(row + (f"{t[-1][0]:.1f} C" if t and t[-1][1] else "none"))
+        L.append(row + (f"{t[0]:.1f} C" if t and t[1] else "none"))
     L += ["", "  Cell" + "".join(f"{i + 1:7}" for i in range(12))]
     for b in found:
         for c in b.modules:
-            v = [(i, o.cell_now(c, i)) for i in range(12)]
+            v = [(i, o.cell(c, i)) for i in range(12)]
             L.append((f"  M{number(c):<3}" + "".join(f"{x / 1000:7.3f}" if x is not None else "     --" if i in b.cells
                                                     else " " * 7 for i, x in v)).rstrip())
     return L
@@ -217,13 +224,13 @@ def waiting(st, waited):
                   "    - CAN H and CAN L are not swapped",
                   "    - about 60 ohms between CAN H and CAN L with everything off"]
         else:
-            L += ["  The board is answering, so the wiring is right, but it sends no readings.",
-                  "  Close this window and run:  python meb_test.py wake"]
+            L += ["  Something is answering, so the CAN wiring is right, but there are no readings.",
+                  "  The board may need a wake-up signal that this reader doesn't send."]
     return L
 
 
-def session(bus, once=False, real_time=True):
-    """Runs until the link drops. With once: returns (problems, lines) after steady data."""
+def session(bus):
+    """Runs until the LilyGo is unplugged."""
     frames, tx, keep, cmu = [], False, False, 0
     names = Names()
     start = bus.clock()
@@ -232,8 +239,6 @@ def session(bus, once=False, real_time=True):
     while True:
         new = bus.poll(0.1)
         now = bus.clock()
-        if not real_time:
-            time.sleep(0 if once else 0.1)
         if any(meb.is_meb(f) for f in new):
             heard = now
             if steady is None:
@@ -246,59 +251,39 @@ def session(bus, once=False, real_time=True):
         frames = [(t, f) for t, f in frames if t > now - WINDOW] + [(now, f) for f in new]
         names.feed(new)
         if tx:
-            for fid, d in meb.balance_frames(cmu):
+            for fid, d in meb.balance_off(cmu):
                 bus.send(fid, d, True)
             cmu = (cmu + 1) % 8
         if now - last_draw < 1:
             continue
         last_draw = now
         if steady is None:
-            lines = waiting(bus.status(), now - (heard or start))
-            if not once:
-                show(lines)
-            elif now - start > 25:
-                show(lines)
-                return ["No data from the BMS board"], lines
+            show(waiting(bus.status(), now - (heard or start)))
             continue
-        o = Observer()
-        o.feed([f for _, f in frames])
+        o = Observer([f for _, f in frames])
         bad, notes = judge(o)
         names.keep([b.block for b in boards(o)])
         if now - steady < WINDOW + 1:
             bad_now = [] if not bad else ["Still collecting..."]
         else:
             bad_now = bad
-        lines = screen(o, bad_now, notes, o.total / WINDOW, time.strftime("%H:%M:%S"), names)
-        if not once:
-            lines += ["", "  Compare each module's Voltage with your multimeter.", "  Close this window to stop."]
-            show(lines)
-        elif now - steady > WINDOW + 2:
-            show(lines)
-            return bad, lines
+        lines = screen(o, bad_now, notes, len(frames) / WINDOW, time.strftime("%H:%M:%S"), names)
+        show(lines + ["", "  Compare each module's Voltage with your multimeter.", "  Close this window to stop."])
 
 
-def main(argv=None):
+def main():
     p = argparse.ArgumentParser()
     p.add_argument("--port")
-    p.add_argument("--once", action="store_true", help="print one result and exit")
-    p.add_argument("--sim", nargs="?", const="good")
-    a = p.parse_args(argv)
+    a = p.parse_args()
     os.system("")                  # lets a plain Windows console clear its screen
-    if a.sim:
-        from sim import SimBus
-        bad, _ = session(SimBus(a.sim), a.once, real_time=False)
-        return 1 if bad else 0
     while True:
         bus = None
         try:
             bus = LilyGo(a.port)
             bus.open_log(LOGS / f"{time.strftime('%Y%m%d-%H%M%S')}-read.csv")
-            bad, _ = session(bus, a.once)
-            return 1 if bad else 0
-        except BusError as e:
+            session(bus)
+        except (BusError, OSError) as e:      # OSError: unplugged while writing
             show(["", "  VW MEB BMS reader", "", "  Waiting for the LilyGo. Plug it into USB.", "", f"  ({e})"])
-            if a.once:
-                return 2
             time.sleep(2)
         finally:
             if bus:
@@ -307,6 +292,6 @@ def main(argv=None):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main())
+        main()
     except KeyboardInterrupt:
         pass
