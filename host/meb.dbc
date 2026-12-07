@@ -1,0 +1,303 @@
+VERSION ""
+
+NS_ :
+
+BS_:
+
+BU_: CMU Canbridge
+
+BO_ 448 CMU1_Cells1to4: 8 CMU
+ SG_ CMU1_Cell1 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU1_Cell2 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU1_Cell3 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU1_Cell4 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 449 CMU1_Cells5to8: 8 CMU
+ SG_ CMU1_Cell5 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU1_Cell6 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU1_Cell7 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU1_Cell8 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 450 CMU1_Cells9to12: 8 CMU
+ SG_ CMU1_Cell9 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU1_Cell10 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU1_Cell11 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU1_Cell12 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 2589283828 CMU1_Temp: 8 CMU
+ SG_ CMU1_Temperature : 36|8@1+ (0.5,-40) [-40|87.5] "degC" Canbridge
+
+BO_ 2589283346 CMU1_Balance1to8: 8 Canbridge
+ SG_ CMU1_Bal1 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU1_Bal2 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU1_Bal3 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU1_Bal4 : 27|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU1_Bal5 : 35|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU1_Bal6 : 43|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU1_Bal7 : 51|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU1_Bal8 : 59|1@1+ (1,0) [0|1] "" CMU
+
+BO_ 2589283347 CMU1_Balance9to12: 8 Canbridge
+ SG_ CMU1_Bal9 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU1_Bal10 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU1_Bal11 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU1_Bal12 : 27|1@1+ (1,0) [0|1] "" CMU
+
+BO_ 452 CMU2_Cells1to4: 8 CMU
+ SG_ CMU2_Cell1 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU2_Cell2 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU2_Cell3 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU2_Cell4 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 453 CMU2_Cells5to8: 8 CMU
+ SG_ CMU2_Cell5 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU2_Cell6 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU2_Cell7 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU2_Cell8 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 454 CMU2_Cells9to12: 8 CMU
+ SG_ CMU2_Cell9 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU2_Cell10 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU2_Cell11 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU2_Cell12 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 2589283829 CMU2_Temp: 8 CMU
+ SG_ CMU2_Temperature : 36|8@1+ (0.5,-40) [-40|87.5] "degC" Canbridge
+
+BO_ 2589283348 CMU2_Balance1to8: 8 Canbridge
+ SG_ CMU2_Bal1 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU2_Bal2 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU2_Bal3 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU2_Bal4 : 27|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU2_Bal5 : 35|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU2_Bal6 : 43|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU2_Bal7 : 51|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU2_Bal8 : 59|1@1+ (1,0) [0|1] "" CMU
+
+BO_ 2589283349 CMU2_Balance9to12: 8 Canbridge
+ SG_ CMU2_Bal9 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU2_Bal10 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU2_Bal11 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU2_Bal12 : 27|1@1+ (1,0) [0|1] "" CMU
+
+BO_ 456 CMU3_Cells1to4: 8 CMU
+ SG_ CMU3_Cell1 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU3_Cell2 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU3_Cell3 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU3_Cell4 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 457 CMU3_Cells5to8: 8 CMU
+ SG_ CMU3_Cell5 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU3_Cell6 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU3_Cell7 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU3_Cell8 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 458 CMU3_Cells9to12: 8 CMU
+ SG_ CMU3_Cell9 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU3_Cell10 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU3_Cell11 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU3_Cell12 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 2589283830 CMU3_Temp: 8 CMU
+ SG_ CMU3_Temperature : 36|8@1+ (0.5,-40) [-40|87.5] "degC" Canbridge
+
+BO_ 2589283350 CMU3_Balance1to8: 8 Canbridge
+ SG_ CMU3_Bal1 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU3_Bal2 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU3_Bal3 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU3_Bal4 : 27|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU3_Bal5 : 35|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU3_Bal6 : 43|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU3_Bal7 : 51|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU3_Bal8 : 59|1@1+ (1,0) [0|1] "" CMU
+
+BO_ 2589283351 CMU3_Balance9to12: 8 Canbridge
+ SG_ CMU3_Bal9 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU3_Bal10 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU3_Bal11 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU3_Bal12 : 27|1@1+ (1,0) [0|1] "" CMU
+
+BO_ 460 CMU4_Cells1to4: 8 CMU
+ SG_ CMU4_Cell1 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU4_Cell2 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU4_Cell3 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU4_Cell4 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 461 CMU4_Cells5to8: 8 CMU
+ SG_ CMU4_Cell5 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU4_Cell6 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU4_Cell7 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU4_Cell8 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 462 CMU4_Cells9to12: 8 CMU
+ SG_ CMU4_Cell9 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU4_Cell10 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU4_Cell11 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU4_Cell12 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 2589283831 CMU4_Temp: 8 CMU
+ SG_ CMU4_Temperature : 36|8@1+ (0.5,-40) [-40|87.5] "degC" Canbridge
+
+BO_ 2589283352 CMU4_Balance1to8: 8 Canbridge
+ SG_ CMU4_Bal1 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU4_Bal2 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU4_Bal3 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU4_Bal4 : 27|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU4_Bal5 : 35|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU4_Bal6 : 43|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU4_Bal7 : 51|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU4_Bal8 : 59|1@1+ (1,0) [0|1] "" CMU
+
+BO_ 2589283353 CMU4_Balance9to12: 8 Canbridge
+ SG_ CMU4_Bal9 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU4_Bal10 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU4_Bal11 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU4_Bal12 : 27|1@1+ (1,0) [0|1] "" CMU
+
+BO_ 464 CMU5_Cells1to4: 8 CMU
+ SG_ CMU5_Cell1 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU5_Cell2 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU5_Cell3 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU5_Cell4 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 465 CMU5_Cells5to8: 8 CMU
+ SG_ CMU5_Cell5 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU5_Cell6 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU5_Cell7 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU5_Cell8 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 466 CMU5_Cells9to12: 8 CMU
+ SG_ CMU5_Cell9 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU5_Cell10 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU5_Cell11 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU5_Cell12 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 2589283832 CMU5_Temp: 8 CMU
+ SG_ CMU5_Temperature : 36|8@1+ (0.5,-40) [-40|87.5] "degC" Canbridge
+
+BO_ 2589283354 CMU5_Balance1to8: 8 Canbridge
+ SG_ CMU5_Bal1 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU5_Bal2 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU5_Bal3 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU5_Bal4 : 27|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU5_Bal5 : 35|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU5_Bal6 : 43|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU5_Bal7 : 51|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU5_Bal8 : 59|1@1+ (1,0) [0|1] "" CMU
+
+BO_ 2589283355 CMU5_Balance9to12: 8 Canbridge
+ SG_ CMU5_Bal9 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU5_Bal10 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU5_Bal11 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU5_Bal12 : 27|1@1+ (1,0) [0|1] "" CMU
+
+BO_ 468 CMU6_Cells1to4: 8 CMU
+ SG_ CMU6_Cell1 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU6_Cell2 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU6_Cell3 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU6_Cell4 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 469 CMU6_Cells5to8: 8 CMU
+ SG_ CMU6_Cell5 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU6_Cell6 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU6_Cell7 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU6_Cell8 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 470 CMU6_Cells9to12: 8 CMU
+ SG_ CMU6_Cell9 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU6_Cell10 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU6_Cell11 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU6_Cell12 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 2589283833 CMU6_Temp: 8 CMU
+ SG_ CMU6_Temperature : 36|8@1+ (0.5,-40) [-40|87.5] "degC" Canbridge
+
+BO_ 2589283499 CMU6_Balance1to8: 8 Canbridge
+ SG_ CMU6_Bal1 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU6_Bal2 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU6_Bal3 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU6_Bal4 : 27|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU6_Bal5 : 35|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU6_Bal6 : 43|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU6_Bal7 : 51|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU6_Bal8 : 59|1@1+ (1,0) [0|1] "" CMU
+
+BO_ 2589283500 CMU6_Balance9to12: 8 Canbridge
+ SG_ CMU6_Bal9 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU6_Bal10 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU6_Bal11 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU6_Bal12 : 27|1@1+ (1,0) [0|1] "" CMU
+
+BO_ 472 CMU7_Cells1to4: 8 CMU
+ SG_ CMU7_Cell1 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU7_Cell2 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU7_Cell3 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU7_Cell4 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 473 CMU7_Cells5to8: 8 CMU
+ SG_ CMU7_Cell5 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU7_Cell6 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU7_Cell7 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU7_Cell8 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 474 CMU7_Cells9to12: 8 CMU
+ SG_ CMU7_Cell9 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU7_Cell10 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU7_Cell11 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU7_Cell12 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 2589283834 CMU7_Temp: 8 CMU
+ SG_ CMU7_Temperature : 36|8@1+ (0.5,-40) [-40|87.5] "degC" Canbridge
+
+BO_ 2589283501 CMU7_Balance1to8: 8 Canbridge
+ SG_ CMU7_Bal1 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU7_Bal2 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU7_Bal3 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU7_Bal4 : 27|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU7_Bal5 : 35|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU7_Bal6 : 43|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU7_Bal7 : 51|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU7_Bal8 : 59|1@1+ (1,0) [0|1] "" CMU
+
+BO_ 2589283502 CMU7_Balance9to12: 8 Canbridge
+ SG_ CMU7_Bal9 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU7_Bal10 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU7_Bal11 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU7_Bal12 : 27|1@1+ (1,0) [0|1] "" CMU
+
+BO_ 476 CMU8_Cells1to4: 8 CMU
+ SG_ CMU8_Cell1 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU8_Cell2 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU8_Cell3 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU8_Cell4 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 477 CMU8_Cells5to8: 8 CMU
+ SG_ CMU8_Cell5 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU8_Cell6 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU8_Cell7 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU8_Cell8 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 478 CMU8_Cells9to12: 8 CMU
+ SG_ CMU8_Cell9 : 12|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU8_Cell10 : 24|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU8_Cell11 : 36|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+ SG_ CMU8_Cell12 : 48|12@1+ (1,1000) [1000|5095] "mV" Canbridge
+
+BO_ 2589283835 CMU8_Temp: 8 CMU
+ SG_ CMU8_Temperature : 36|8@1+ (0.5,-40) [-40|87.5] "degC" Canbridge
+
+BO_ 2589283503 CMU8_Balance1to8: 8 Canbridge
+ SG_ CMU8_Bal1 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU8_Bal2 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU8_Bal3 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU8_Bal4 : 27|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU8_Bal5 : 35|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU8_Bal6 : 43|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU8_Bal7 : 51|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU8_Bal8 : 59|1@1+ (1,0) [0|1] "" CMU
+
+BO_ 2589283504 CMU8_Balance9to12: 8 Canbridge
+ SG_ CMU8_Bal9 : 3|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU8_Bal10 : 11|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU8_Bal11 : 19|1@1+ (1,0) [0|1] "" CMU
+ SG_ CMU8_Bal12 : 27|1@1+ (1,0) [0|1] "" CMU

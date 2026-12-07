@@ -1,0 +1,7 @@
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+host/bridge/*.dll
+__pycache__/
+*.pyc
+logs/
